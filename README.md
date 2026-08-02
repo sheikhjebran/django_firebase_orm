@@ -32,11 +32,11 @@ replacement for `django.db.models`.
 
 ## Installation
 ```bash
-pip install firebase-admin
+pip install firebase-admin Django
 ```
 
-If you want Django settings-based initialization, your Django project should also
-have Django installed.
+If you want Django settings-based initialization or the `AppConfig` startup
+hook, Django must be installed.
 
 ## Usage
 ```python
@@ -74,6 +74,27 @@ Then call:
 ```python
 initialize_firebase()
 ```
+
+### Supported Settings
+- `FIREBASE_CREDENTIAL_PATH`: path to a Firebase service account JSON file.
+- `FIREBASE_OPTIONS`: optional dictionary passed to `firebase_admin.initialize_app()`.
+- `FIREBASE_AUTO_INIT`: set to `True` to enable automatic startup initialization from `AppConfig.ready()`.
+
+## Django AppConfig
+If you want Firebase to initialize automatically when Django starts, register
+the app config in `INSTALLED_APPS`:
+
+```python
+INSTALLED_APPS = [
+    'django_firebase_orm.apps.DjangoFirebaseOrmConfig',
+]
+```
+
+Set `FIREBASE_AUTO_INIT = True` in your settings to enable the startup hook.
+
+The app config calls `initialize_firebase()` from `ready()` only when that flag
+is enabled, and it uses the same `FIREBASE_CREDENTIAL_PATH` and
+`FIREBASE_OPTIONS` settings described above.
 
 ## Development
 ```bash

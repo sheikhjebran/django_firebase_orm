@@ -8,6 +8,7 @@ setup(
     author_email='sheikhjebran@gmail.com',
     packages=find_packages(),
     install_requires=[
+        'Django>=4.2',
         'firebase-admin',
     ],
     python_requires='>=3.11',
