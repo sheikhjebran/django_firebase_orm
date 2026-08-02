@@ -96,5 +96,32 @@ class TestModel(unittest.TestCase):
         initialize_firebase()
         self.mock_firebase_admin.initialize_app.assert_called_once()
 
+    @patch('django_firebase_orm.models._get_django_firebase_settings')
+    def test_initialize_firebase_from_django_settings(self, mock_get_settings):
+        from django_firebase_orm import models
+
+        models._firebase_app = None
+        models._db = None
+        self.mock_firebase_admin.initialize_app.reset_mock()
+        self.mock_firestore.client.reset_mock()
+        mock_get_settings.return_value = ('service-account.json', {'projectId': 'demo-project'})
+
+        with patch('django_firebase_orm.models.credentials.Certificate') as mock_certificate, patch(
+            'django_firebase_orm.models.firebase_admin.initialize_app'
+        ) as mock_initialize_app, patch('django_firebase_orm.models.firestore.client') as mock_firestore_client:
+            mock_credential = MagicMock()
+            mock_certificate.return_value = mock_credential
+            mock_initialize_app.return_value = MagicMock()
+            mock_firestore_client.return_value = self.mock_db
+
+            initialize_firebase()
+
+        mock_certificate.assert_called_once_with('service-account.json')
+        mock_initialize_app.assert_called_once_with(
+            mock_credential,
+            options={'projectId': 'demo-project'},
+        )
+        mock_firestore_client.assert_called_once()
+
 if __name__ == '__main__':
     unittest.main()

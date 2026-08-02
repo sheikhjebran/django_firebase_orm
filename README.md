@@ -2,19 +2,21 @@
 
 A Firestore-backed, Django-project-friendly model layer.
 
-This repository currently provides a small ORM-like wrapper around Firebase
-Admin + Cloud Firestore. It is useful inside a Django project, but it is not yet
-a drop-in replacement for `django.db.models`.
+This repository provides a small ORM-like wrapper around Firebase Admin and
+Cloud Firestore. It is useful inside a Django project, but it is not a drop-in
+replacement for `django.db.models`.
 
 ## Features
-- Define models similar to Django ORM
-- Query and manage data in Firebase
+- Define simple model classes like Django ORM
+- Save, retrieve, update, delete, and query Firestore documents
+- Manager and QuerySet wrappers for common query patterns
 
 ## Current Scope
 - Model definition and basic persistence
 - `save`, `update`, `delete`, `get`, `all`, and simple equality filters
 - Bulk queryset and manager `update`/`delete` helpers
 - Service-account based Firebase initialization
+- Django settings-based Firebase initialization
 
 ## Current Limitations
 - No Django model inheritance or migrations
@@ -24,46 +26,64 @@ a drop-in replacement for `django.db.models`.
 
 ## Recommended Next Steps
 1. Add explicit field types and validation.
-2. Add `update` and `delete` helpers.
-3. Support Django settings-based initialization.
-4. Add relation support or document Firestore subcollection patterns.
-5. Decide whether this project should stay an ORM-like wrapper or become a full Django app integration.
+2. Add relation support or document Firestore subcollection patterns.
+3. Add project-level Firebase options and more init variants if needed.
+4. Decide whether this project should stay an ORM-like wrapper or become a full Django app integration.
 
 ## Installation
 ```bash
 pip install firebase-admin
 ```
 
+If you want Django settings-based initialization, your Django project should also
+have Django installed.
 
 ## Usage
 ```python
 from django_firebase_orm import Model, Manager, initialize_firebase
 
-# Initialize Firebase (provide path to your service account key if needed)
 initialize_firebase('path/to/serviceAccountKey.json')
 
 class User(Model):
     name = ''
     age = 0
 
-# Create a user
 user = User(name='Alice', age=30)
 user.save()
 
-# Query users
-users = User.all()
 user = User.get('some_id')
+users = User.all()
 
-# Using Manager
 manager = Manager(User)
-users_named_alice = manager.filter(name='Alice')
+alice_users = manager.filter(name='Alice')
 ```
 
-## Running Tests
-To run the unit tests:
+## Django Settings Configuration
+If you already have Django configured, you can initialize Firebase from settings.
+
+```python
+# settings.py
+FIREBASE_CREDENTIAL_PATH = BASE_DIR / 'serviceAccountKey.json'
+FIREBASE_OPTIONS = {
+    'projectId': 'your-project-id',
+}
+```
+
+Then call:
+
+```python
+initialize_firebase()
+```
+
+## Development
 ```bash
 python -m unittest discover -s tests
 ```
+
+## Project Structure
+- `django_firebase_orm/` - package source
+- `tests/` - unit tests
+- `setup.py` - package metadata
 
 ## License
 MIT
