@@ -17,7 +17,11 @@ def initialize_firebase(cred_path=None):
 
 class ModelMeta(type):
 	def __new__(cls, name, bases, attrs):
-		fields = {k: v for k, v in attrs.items() if not k.startswith('__') and not callable(v)}
+		fields = {
+			k: v
+			for k, v in attrs.items()
+			if not k.startswith('__') and not k.startswith('_') and k != 'id' and not callable(v)
+		}
 		attrs['_fields'] = fields
 		return super().__new__(cls, name, bases, attrs)
 
@@ -43,6 +47,30 @@ class Model(metaclass=ModelMeta):
 			doc_ref = self.collection().add(data)[1]
 			self.id = doc_ref.id
 		return self
+
+	def update(self, **kwargs):
+		if not self.id:
+			raise RuntimeError('Cannot update a document without an id. Call save() first.')
+
+		changes = {}
+		for field in self._fields:
+			if field in kwargs:
+				value = kwargs[field]
+				setattr(self, field, value)
+				changes[field] = value
+
+		if not changes:
+			changes = {field: getattr(self, field) for field in self._fields}
+
+		self.collection().document(self.id).update(changes)
+		return self
+
+	def delete(self):
+		if not self.id:
+			raise RuntimeError('Cannot delete a document without an id. Call save() first.')
+
+		self.collection().document(self.id).delete()
+		return None
 
 	@classmethod
 	def get(cls, id):

@@ -38,6 +38,27 @@ class TestModel(unittest.TestCase):
         self.mock_collection.document.assert_called_with('xyz789')
         self.mock_collection.document().set.assert_called_once()
 
+    def test_model_save_does_not_persist_id_field(self):
+        user = User(name='Alice', age=30, id='abc123')
+        user.save()
+        payload = self.mock_collection.document().set.call_args[0][0]
+        self.assertNotIn('id', payload)
+        self.assertEqual(payload, {'name': 'Alice', 'age': 30})
+
+    def test_model_update(self):
+        user = User(name='Alice', age=30, id='abc123')
+        user.update(age=31)
+        self.mock_collection.document.assert_called_with('abc123')
+        self.mock_collection.document().update.assert_called_once_with({'age': 31})
+        self.assertEqual(user.age, 31)
+
+    def test_model_delete(self):
+        user = User(name='Alice', age=30, id='abc123')
+        result = user.delete()
+        self.mock_collection.document.assert_called_with('abc123')
+        self.mock_collection.document().delete.assert_called_once()
+        self.assertIsNone(result)
+
     def test_model_get(self):
         doc = MagicMock()
         doc.exists = True

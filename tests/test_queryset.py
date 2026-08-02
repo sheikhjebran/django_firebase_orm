@@ -57,5 +57,31 @@ class TestQuerySet(unittest.TestCase):
         self.assertEqual(len(users), 1)
         self.assertEqual(users[0].name, 'A')
 
+    def test_queryset_update(self):
+        doc = MagicMock()
+        doc.id = '1'
+        doc.to_dict.return_value = {'name': 'A', 'age': 10}
+        mock_query = MagicMock()
+        mock_query.stream.return_value = [doc]
+        self.mock_collection.where.return_value = mock_query
+        qs = QuerySet(User).filter(name='A')
+        count = qs.update(age=11)
+        self.mock_collection.document.assert_called_with('1')
+        self.mock_collection.document().update.assert_called_once_with({'age': 11})
+        self.assertEqual(count, 1)
+
+    def test_queryset_delete(self):
+        doc = MagicMock()
+        doc.id = '1'
+        doc.to_dict.return_value = {'name': 'A', 'age': 10}
+        mock_query = MagicMock()
+        mock_query.stream.return_value = [doc]
+        self.mock_collection.where.return_value = mock_query
+        qs = QuerySet(User).filter(name='A')
+        count = qs.delete()
+        self.mock_collection.document.assert_called_with('1')
+        self.mock_collection.document().delete.assert_called_once()
+        self.assertEqual(count, 1)
+
 if __name__ == '__main__':
     unittest.main()

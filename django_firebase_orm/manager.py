@@ -13,3 +13,9 @@ class Manager:
 
 	def get(self, id):
 		return QuerySet(self.model).get(id)
+
+	def update(self, **kwargs):
+		return QuerySet(self.model).update(**kwargs)
+
+	def delete(self):
+		return QuerySet(self.model).delete()

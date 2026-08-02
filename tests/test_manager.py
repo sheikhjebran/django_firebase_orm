@@ -55,5 +55,25 @@ class TestManager(unittest.TestCase):
         self.assertEqual(len(users), 1)
         self.assertEqual(users[0].name, 'A')
 
+    def test_manager_update(self):
+        doc = MagicMock()
+        doc.id = '1'
+        doc.to_dict.return_value = {'name': 'A', 'age': 10}
+        self.mock_collection.stream.return_value = [doc]
+        count = self.manager.update(age=11)
+        self.mock_collection.document.assert_called_with('1')
+        self.mock_collection.document().update.assert_called_once_with({'age': 11})
+        self.assertEqual(count, 1)
+
+    def test_manager_delete(self):
+        doc = MagicMock()
+        doc.id = '1'
+        doc.to_dict.return_value = {'name': 'A', 'age': 10}
+        self.mock_collection.stream.return_value = [doc]
+        count = self.manager.delete()
+        self.mock_collection.document.assert_called_with('1')
+        self.mock_collection.document().delete.assert_called_once()
+        self.assertEqual(count, 1)
+
 if __name__ == '__main__':
     unittest.main()

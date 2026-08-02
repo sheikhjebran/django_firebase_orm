@@ -1,10 +1,33 @@
 # django_firebase_orm
 
-A Django ORM-like interface for Firebase.
+A Firestore-backed, Django-project-friendly model layer.
+
+This repository currently provides a small ORM-like wrapper around Firebase
+Admin + Cloud Firestore. It is useful inside a Django project, but it is not yet
+a drop-in replacement for `django.db.models`.
 
 ## Features
 - Define models similar to Django ORM
 - Query and manage data in Firebase
+
+## Current Scope
+- Model definition and basic persistence
+- `save`, `update`, `delete`, `get`, `all`, and simple equality filters
+- Bulk queryset and manager `update`/`delete` helpers
+- Service-account based Firebase initialization
+
+## Current Limitations
+- No Django model inheritance or migrations
+- No field validation, relations, or model managers integrated with Django
+- Query support is limited to simple Firestore `where(... == ...)` filtering
+- Collection names map to the lowercase model class name
+
+## Recommended Next Steps
+1. Add explicit field types and validation.
+2. Add `update` and `delete` helpers.
+3. Support Django settings-based initialization.
+4. Add relation support or document Firestore subcollection patterns.
+5. Decide whether this project should stay an ORM-like wrapper or become a full Django app integration.
 
 ## Installation
 ```bash
